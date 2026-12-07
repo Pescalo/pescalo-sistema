@@ -75,6 +75,35 @@
   input:disabled { background: #232D5C; color: var(--tenue); }
   label { display: block; font-size: 14px; color: var(--tenue); margin-bottom: 4px; }
 
+
+  /* ---- Galería para elegir productos en Ventas ---- */
+  .gp { position: fixed; inset: 0; z-index: 40; background: var(--fondo); display: flex; flex-direction: column; }
+  .gp[hidden] { display: none; }
+  .gp-top { display: flex; align-items: center; justify-content: space-between; padding: calc(12px + env(safe-area-inset-top)) 16px 8px; font-size: 20px; }
+  .gp-barra { padding: 0 16px 8px; display: grid; gap: 8px; }
+  .gp-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+  .gp-pills button { flex: none; min-height: 36px; padding: 6px 14px; border-radius: 999px; background: var(--campo); color: var(--tinta); border: none; font-size: 15px; }
+  .gp-pills button.on { background: var(--acento); color: var(--sobre-acento); }
+  .gp-grid { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 4px 16px 16px; align-content: start; }
+  @media (min-width: 640px) { .gp-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
+  .gt { background: var(--papel); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+  .gt.agotado { opacity: .5; }
+  .gt-foto { position: relative; aspect-ratio: 1 / 1; background: var(--campo); border: none; padding: 0; width: 100%; display: flex; align-items: center; justify-content: center; color: var(--tenue); font-size: 13px; cursor: pointer; }
+  .gt-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gt-badge { position: absolute; top: 8px; right: 8px; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 14px; background: var(--acento); color: var(--sobre-acento); font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+  .gt-info { padding: 8px 10px 4px; display: grid; gap: 1px; }
+  .gt-info b { font-size: 15px; line-height: 1.25; }
+  .gt-info span { color: var(--tenue); font-size: 13px; }
+  .gt-info .pr { color: var(--tinta); font-weight: 650; font-size: 15px; }
+  .gt-info .cb { color: var(--enlace); font-weight: 600; }
+  .gt-acc { padding: 6px 10px 10px; margin-top: auto; }
+  .gt-acc .add { width: 100%; min-height: 44px; }
+  .gt-step { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .gt-step button { min-width: 48px; min-height: 44px; font-size: 22px; padding: 0; }
+  .gt-step .n { font-size: 20px; font-weight: 700; min-width: 28px; text-align: center; }
+  .gp-pie { padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--papel); }
+  .gp-pie .grande { width: 100%; }
+
   /* Pantallas de conexión y entrada */
   #login, #config { max-width: 380px; margin: 10vh auto; padding: 28px; background: var(--papel);
                     border: 1px solid var(--linea); border-radius: 12px; width: calc(100% - 32px); }
@@ -608,7 +637,16 @@
   </header>
 
   <div id="mas-velo" hidden></div>
-  <section id="mas" aria-label="Más opciones" aria-hidden="true">
+  <div id="gp" class="gp" hidden role="dialog" aria-modal="true" aria-label="Elegir productos">
+  <div class="gp-top"><b>Elegir productos</b><button type="button" class="sec mini" id="gp-cerrar">Cerrar</button></div>
+  <div class="gp-barra">
+    <input id="gp-buscar" type="search" autocomplete="off" autocorrect="off" placeholder="Buscar por nombre, código o color" aria-label="Buscar producto">
+    <div class="gp-pills" id="gp-pills"></div>
+  </div>
+  <div class="gp-grid" id="gp-grid"></div>
+  <div class="gp-pie"><button type="button" class="grande" id="gp-listo">Listo</button></div>
+</div>
+<section id="mas" aria-label="Más opciones" aria-hidden="true">
     <div class="mas-tit">Más opciones</div>
     <div class="lista-ios">
       <button type="button" class="fila-ios" data-vista="dashboard"><span class="ico-c c-azul"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-7"/></svg></span><span class="f-t"><b>Resumen</b><small>Ventas y ganancias por día, semana y mes</small></span><i class="chev"></i></button>
@@ -723,8 +761,8 @@
                 <input id="v-cod" autocomplete="off" autocapitalize="characters" autocorrect="off" enterkeyhint="search" placeholder="Escribe el código">
               </div>
               <div>
-                <label for="v-abrir">O elige del inventario</label>
-                <button type="button" class="sec elegir-btn" id="v-abrir" aria-expanded="false" aria-controls="v-panel">Elegir producto…</button>
+                <label for="v-abrir">O elige de la galería</label>
+                <button type="button" class="sec elegir-btn" id="v-abrir" aria-expanded="false" aria-controls="v-panel">Abrir galería de productos</button>
                 <select id="v-sel" hidden aria-hidden="true" tabindex="-1"><option value="">Elige un producto…</option></select>
               </div>
             </div>
@@ -2147,7 +2185,7 @@
     $("v-abrir").setAttribute("aria-expanded", String(abrir));
     if (abrir) { renderPicker(); $("v-panel").scrollIntoView({ block: "nearest" }); }
   }
-  $("v-abrir").addEventListener("click", () => abrirPicker($("v-panel").hidden));
+  $("v-abrir").addEventListener("click", () => abrirGP());
   $("v-buscar").addEventListener("input", renderPicker);
   $("v-lista-prod").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-pick]");
@@ -2155,9 +2193,71 @@
     elegir(Number(b.dataset.pick)); abrirPicker(false);
   });
 
+
+  // ---------- Galería de productos para agregar al carrito (Ventas) ----------
+  let gpTipo = "";
+  function tileGP(p) {
+    const fu = urlFoto(p), q = enCarrito(p.id), ag = p.stock < 1, cb = combosDe(p)[0];
+    const foto = fu ? `<img src="${esc(fu)}" alt="" loading="lazy">` : `Sin foto`;
+    const acc = ag ? `<div class="gt-acc"><span style="color:var(--tenue);font-size:14px">Agotado</span></div>`
+      : q ? `<div class="gt-acc"><div class="gt-step"><button type="button" class="sec" data-gm="${p.id}" aria-label="Quitar uno">−</button><span class="n">${q}</span><button type="button" class="sec" data-gp="${p.id}" aria-label="Agregar uno"${q >= p.stock ? " disabled" : ""}>+</button></div></div>`
+      : `<div class="gt-acc"><button type="button" class="add" data-gp="${p.id}">+ Agregar</button></div>`;
+    return `<div class="gt${ag ? " agotado" : ""}" data-tile="${p.id}">
+      <button type="button" class="gt-foto" ${ag ? "disabled" : `data-gp="${p.id}"`} aria-label="Agregar ${esc(p.nombre)}">${foto}${q ? `<span class="gt-badge">${q}</span>` : ""}</button>
+      <div class="gt-info"><b>${esc(p.nombre)}</b><span>${esc(p.sku)}${p.color ? " · " + esc(p.color) : ""}</span><span class="pr">${usd(p.precio)}${cb ? ` <span class="cb">· ${esc(textoCombo(cb))}</span>` : ""}</span>${ag ? "" : `<span>${p.stock} disp.</span>`}</div>
+      ${acc}</div>`;
+  }
+  function pieGP() {
+    const n = carrito.reduce((s, l) => s + l.qty, 0);
+    $("gp-listo").textContent = n ? `Listo · ${n} ${n === 1 ? "pieza" : "piezas"} · ${usd(totalCarrito() - comboDescuento())}` : "Listo";
+  }
+  function pintarGP() {
+    const t = sinAc($("gp-buscar").value).trim();
+    const tipos = [...new Set(productos.map((p) => p.tipo).filter(Boolean))].sort();
+    if (gpTipo && !tipos.includes(gpTipo)) gpTipo = "";
+    $("gp-pills").innerHTML = ["", ...tipos].map((x) => `<button type="button" data-tipo="${esc(x)}" class="${x === gpTipo ? "on" : ""}">${x ? esc(x) : "Todos"}</button>`).join("");
+    const lista = productos.filter((p) => (!gpTipo || p.tipo === gpTipo) && (!t || sinAc(p.sku + " " + p.nombre + " " + (p.color || "")).includes(t)))
+      .sort((a, b) => (a.stock < 1) - (b.stock < 1));
+    const g = $("gp-grid"), y = g.scrollTop;
+    g.innerHTML = lista.length ? lista.map(tileGP).join("") : `<div class="vacio" style="grid-column:1/-1">No hay productos con ese nombre o código.</div>`;
+    g.scrollTop = y; pieGP();
+  }
+  function abrirGP() {
+    $("gp").hidden = false; document.body.style.overflow = "hidden";
+    pintarGP();
+  }
+  function cerrarGP() {
+    $("gp").hidden = true; document.body.style.overflow = "";
+    renderCarrito(); renderFicha();
+    const n = carrito.reduce((s, l) => s + l.qty, 0);
+    if (n) { msgVenta(`Carrito: ${n} ${n === 1 ? "pieza" : "piezas"}.`); const c = $("v-carrito"); if (c) c.scrollIntoView({ block: "start" }); }
+  }
+  function cambiarGP(id, d) {
+    const p = prod(id); if (!p) return;
+    const l = carrito.find((x) => x.id === id), q = (l ? l.qty : 0) + d;
+    if (q > p.stock) return;
+    if (q <= 0) carrito = carrito.filter((x) => x.id !== id);
+    else if (l) l.qty = q; else carrito.push({ id, qty: q });
+    guardarCarrito();
+    const el = $("gp-grid").querySelector(`[data-tile="${id}"]`);
+    if (el) { const tmp = document.createElement("div"); tmp.innerHTML = tileGP(p); el.replaceWith(tmp.firstElementChild); }
+    pieGP();
+  }
+  $("gp-grid").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.gp) cambiarGP(Number(b.dataset.gp), 1);
+    else if (b.dataset.gm) cambiarGP(Number(b.dataset.gm), -1);
+  });
+  $("gp-pills").addEventListener("click", (e) => { const b = e.target.closest("button[data-tipo]"); if (b) { gpTipo = b.dataset.tipo; pintarGP(); } });
+  $("gp-buscar").addEventListener("input", pintarGP);
+  $("gp-cerrar").addEventListener("click", cerrarGP);
+  $("gp-listo").addEventListener("click", cerrarGP);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("gp").hidden) cerrarGP(); });
+
   function llenarSelect() {
     const sel = $("v-sel");
     if (!$("v-panel").hidden) renderPicker();
+    if (!$("gp").hidden) pintarGP();
     sel.innerHTML = `<option value="">Elige un producto…</option>` + productos.map((p) => {
       const nom = p.nombre && p.nombre !== p.sku ? " — " + p.nombre : "";
       const disp = p.stock < 1 ? " (sin stock)" : ` (${p.stock} disp.)`;
@@ -2186,7 +2286,7 @@
 
   function renderFicha() {
     const p = seleccion ? prod(seleccion) : null;
-    $("v-abrir").textContent = p ? p.nombre : "Elegir producto…";
+    $("v-abrir").textContent = p ? p.nombre : "Abrir galería de productos";
     $("v-ficha").hidden = !p;
     if (!p) return;
     $("f-nombre").textContent = p.nombre;
