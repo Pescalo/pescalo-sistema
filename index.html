@@ -77,26 +77,27 @@
 
 
   /* ---- Galería para elegir productos en Ventas ---- */
-  .gp { position: fixed; inset: 0; z-index: 40; background: var(--fondo); display: flex; flex-direction: column; }
+  .gp { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 40; background: var(--fondo); display: flex; flex-direction: column; }
   .gp[hidden] { display: none; }
   .gp-top { display: flex; align-items: center; justify-content: space-between; padding: calc(12px + env(safe-area-inset-top)) 16px 8px; font-size: 20px; }
   .gp-barra { padding: 0 16px 8px; display: grid; gap: 8px; }
   .gp-pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
   .gp-pills button { flex: none; min-height: 36px; padding: 6px 14px; border-radius: 999px; background: var(--campo); color: var(--tinta); border: none; font-size: 15px; }
   .gp-pills button.on { background: var(--acento); color: var(--sobre-acento); }
-  .gp-grid { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 4px 16px 16px; align-content: start; }
+  .gp-grid { flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 4px 16px 16px; align-content: start; grid-auto-rows: max-content; }
   @media (min-width: 640px) { .gp-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
-  .gt { background: var(--papel); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+  .gt { background: var(--papel); border-radius: 16px; overflow: hidden; display: block; position: relative; min-width: 0; }
   .gt.agotado { opacity: .5; }
-  .gt-foto { position: relative; aspect-ratio: 1 / 1; background: var(--campo); border: none; padding: 0; width: 100%; display: flex; align-items: center; justify-content: center; color: var(--tenue); font-size: 13px; cursor: pointer; }
-  .gt-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gt-ft { position: relative; width: 100%; height: 0; padding-top: 100%; background: var(--campo); overflow: hidden; }
+  .gt-foto { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; border: none; border-radius: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--tenue); font-size: 13px; cursor: pointer; }
+  .gt-foto img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   .gt-badge { position: absolute; top: 8px; right: 8px; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 14px; background: var(--acento); color: var(--sobre-acento); font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 15px; }
   .gt-info { padding: 8px 10px 4px; display: grid; gap: 1px; }
   .gt-info b { font-size: 15px; line-height: 1.25; }
   .gt-info span { color: var(--tenue); font-size: 13px; }
   .gt-info .pr { color: var(--tinta); font-weight: 650; font-size: 15px; }
   .gt-info .cb { color: var(--enlace); font-weight: 600; }
-  .gt-acc { padding: 6px 10px 10px; margin-top: auto; }
+  .gt-acc { padding: 6px 10px 10px; }
   .gt-acc .add { width: 100%; min-height: 44px; }
   .gt-step { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .gt-step button { min-width: 48px; min-height: 44px; font-size: 22px; padding: 0; }
@@ -2203,7 +2204,7 @@
       : q ? `<div class="gt-acc"><div class="gt-step"><button type="button" class="sec" data-gm="${p.id}" aria-label="Quitar uno">−</button><span class="n">${q}</span><button type="button" class="sec" data-gp="${p.id}" aria-label="Agregar uno"${q >= p.stock ? " disabled" : ""}>+</button></div></div>`
       : `<div class="gt-acc"><button type="button" class="add" data-gp="${p.id}">+ Agregar</button></div>`;
     return `<div class="gt${ag ? " agotado" : ""}" data-tile="${p.id}">
-      <button type="button" class="gt-foto" ${ag ? "disabled" : `data-gp="${p.id}"`} aria-label="Agregar ${esc(p.nombre)}">${foto}${q ? `<span class="gt-badge">${q}</span>` : ""}</button>
+      <div class="gt-ft"><button type="button" class="gt-foto" ${ag ? "disabled" : `data-gp="${p.id}"`} aria-label="Agregar ${esc(p.nombre)}">${foto}</button>${q ? `<span class="gt-badge">${q}</span>` : ""}</div>
       <div class="gt-info"><b>${esc(p.nombre)}</b><span>${esc(p.sku)}${p.color ? " · " + esc(p.color) : ""}</span><span class="pr">${usd(p.precio)}${cb ? ` <span class="cb">· ${esc(textoCombo(cb))}</span>` : ""}</span>${ag ? "" : `<span>${p.stock} disp.</span>`}</div>
       ${acc}</div>`;
   }
